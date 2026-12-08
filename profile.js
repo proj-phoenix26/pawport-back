@@ -1,6 +1,7 @@
 const router = express.Router();
 const express = require("express");
 const isAuthenticated = require("../isAuthenticated");
+const validatePassword = require("../validatePassword");
 const User = require("../models/User");
 const mongoose = require("mongoose");
 const cloudinary = require("cloudinary").v2;
@@ -55,40 +56,46 @@ router.put(
 );
 
 // Route modification mot de passe :
-router.put("/user/update/password", isAuthenticated, async (req, res) => {
-  try {
-    const { currentPassword, newPassword } = req.body || {};
-    const user = req.user;
+router.put(
+  "/user/update/password",
+  isAuthenticated,
+  validatePassword("newPassword"),
+  async (req, res) => {
+    try {
+      const { currentPassword, newPassword } = req.body || {};
+      const user = req.user;
 
-    if (!currentPassword || !newPassword) {
-      return res.status(400).json({
-        message: "Les deux mots de passe doivent être renseignés",
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({
+          message: "Les deux mots de passe doivent être renseignés",
+        });
+      }
+      const isValid = await argon2.verify(user.hash, currentPassword);
+      if (!currentPassword) {
+        return res.status(403).json({
+          message: "Le mot de passe actuel est incorrect",
+        });
+      }
+      const newHash = await argon2.hash(newPassword);
+      user.hash = newHash;
+      user.token = "";
+      user.tokenExpiresAt = {};
+      await userSave();
+      return res.status(200).json({
+        message: "Mot de passe modifié avec succès",
       });
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
     }
-    const isValid = await argon2.verify(user.hash, currentPassword);
-    if (!currentPassword) {
-      return res.status(403).json({
-        message: "Le mot de passe actuel est incorrect",
-      });
-    }
-    const newHash = await argon2.hash(newPassword);
-    user.hash = newHash;
-    // Cette partie reste à confirmer avec Gaëtan :
-    user.token = "";
-    user.tokenExpiresAt = {};
-    await userSave();
-    return res.status(200).json({
-      message: "Mot de passe modifié avec succès",
-    });
-  } catch (error) {
-    return res.status(500).json({ message: error.message });
-  }
-});
+  },
+);
 
 // route suppression de compte :
 router.delete("/user/delete/", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
+    await mongoose.model("Treatment").deleteMany({ userId: user._id });
+    await mongoose.model("Reminder").deleteMany({ userId: user._id });
     await mongoose.model("Document").deleteMany({ userId: user._id });
     await mongoose.model("Animal").deleteMany({ userId: user._id });
     await User.deleteOne({ _id: user._id });
