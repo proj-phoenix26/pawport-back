@@ -16,6 +16,19 @@ app.get("/health", (_, res) => {
   });
 });
 
+// route d'inscription :
+const userRoutes = require("./routes/user");
+app.use(userRoutes);
+
+// route de bienvenue :
+app.get("/", (req, res) => {
+  try {
+    return res.status(200).json("Bienvenue sur le serveur Pawport 🐱");
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+});
+
 app.all(/.*/, (req, res) => {
   res.status(404).json({
     error: "Not Found",
