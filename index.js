@@ -18,11 +18,11 @@ app.get("/healthz", (_, res) => {
   }
 });
 
+const homeRoutes = require("./routes/home");
+app.use(homeRoutes);
+
 const userRoutes = require("./routes/user");
 app.use(userRoutes);
-
-//const homeRoutes = require("./routes/home");
-//app.use(homeRoutes);
 
 const animalRoutes = require("./routes/animal");
 app.use(animalRoutes);
