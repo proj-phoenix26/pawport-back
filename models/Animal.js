@@ -56,6 +56,10 @@ const animalSchema = new mongoose.Schema(
         },
       },
     ],
+    isArchived: {
+      type: Boolean,
+      default: false,
+    },
     userRef: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
