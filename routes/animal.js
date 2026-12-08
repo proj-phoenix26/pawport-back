@@ -1,9 +1,18 @@
 const express = require("express");
+const mongoose = require("mongoose");
+const cloudinary = require("cloudinary").v2;
+const fileUpload = require("express-fileupload");
 const router = express.Router();
 const isAuthenticated = require("../middlewares/isAuthenticated");
 
 const Animal = require("../models/Animal");
 const Species = require("../models/Species");
+
+mongoose.connect(process.env.MONGODB_URI);
+
+const convertToBase64 = (file) => {
+  return `data:${file.mimetype};base64,${file.data.toString("base64")}`;
+};
 
 router.get("/animals", isAuthenticated, async (req, res) => {
   try {
@@ -44,6 +53,42 @@ router.get("/animals", isAuthenticated, async (req, res) => {
     }
 
     return res.status(200).json({ animalsData, activeAnimal, archivedAnimal });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+});
+
+router.post("/animal/add", isAuthenticated, fileUpload(), async (req, res) => {
+  try {
+    const user = req.user;
+
+    const { name, type, breed, chipNumber, weigth } = req.body;
+
+    const newAnimal = new Animal({
+      firstName: name,
+      animalType: type,
+      animalBreed: breed,
+      chipNumber,
+      weigth,
+      owner: user._id,
+    });
+
+    await newAnimal.save();
+
+    if (req.files && req.files.picture) {
+      const picture = req.files.picture;
+
+      const result = await cloudinary.uploader.upload(
+        convertToBase64(picture),
+        {
+          folder: `animal/add${newAnimal._id}`,
+        },
+      );
+      newAnimal.animal_image = result.secure_url;
+
+      await newAnimal.save();
+    }
+    return res.status(201).json();
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
