@@ -16,9 +16,10 @@ const app = express();
 app.use(express.json());
 
 // route consultation profil :
-router.get("/user/:id", isAuthenticated, async (req, res) => {
+router.get("/user/", isAuthenticated, async (req, res) => {
   try {
-    const userDetails = await User.findById(req.params.id);
+    const user = req.user;
+    const userDetails = await User.findById(user);
     return res.status(200).json(userDetails);
   } catch (error) {
     return res.status(500).json({ message: error.message });
@@ -26,34 +27,29 @@ router.get("/user/:id", isAuthenticated, async (req, res) => {
 });
 
 // route modification profil :
-router.put(
-  "/user/update/:id",
-  isAuthenticated,
-  fileUpload(),
-  async (req, res) => {
-    try {
-      const user = req.user;
-      if (req.body.firstName) {
-        user.firstName = req.body.firstName;
-      }
-      if (req.body.lastName) {
-        user.lastName = req.body.lastName;
-      }
-      if (req.files) {
-        const base64Picture = convertToBase64(req.files.picture);
-        const profilePicture = await cloudinary.uploader.upload(base64Picture);
-        user.avatarUrl = profilePicture;
-      }
-      if (req.body.email) {
-        user.email = req.body.email;
-      }
-      await user.save();
-      return res.status(200).json({ message: "Informations mises à jour !" });
-    } catch (error) {
-      return res.status(500).json({ message: error.message });
+router.put("/user/update/", isAuthenticated, fileUpload(), async (req, res) => {
+  try {
+    const user = req.user;
+    if (req.body.firstName) {
+      user.firstName = req.body.firstName;
     }
-  },
-);
+    if (req.body.lastName) {
+      user.lastName = req.body.lastName;
+    }
+    if (req.files) {
+      const base64Picture = convertToBase64(req.files.picture);
+      const profilePicture = await cloudinary.uploader.upload(base64Picture);
+      user.avatarUrl = profilePicture;
+    }
+    if (req.body.email) {
+      user.email = req.body.email;
+    }
+    await user.save();
+    return res.status(200).json({ message: "Informations mises à jour !" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+});
 
 // Route modification mot de passe :
 router.put(
