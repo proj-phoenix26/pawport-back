@@ -19,10 +19,10 @@ app.get("/health", (_, res) => {
 const userRoutes = require("./routes/user");
 app.use(userRoutes);
 
-//const homeRoutes = require("./routes/home");
-//app.use(homeRoutes);
+const homeRoutes = require("./routes/home");
+app.use(homeRoutes);
 
-const animalRoutes = require("./routes/animal");
+const animalRoutes = require("./route/animal");
 app.use(animalRoutes);
 
 // routes gestion du compte :
