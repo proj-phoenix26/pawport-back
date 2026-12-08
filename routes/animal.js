@@ -7,17 +7,24 @@ const Species = require("../models/Species");
 
 router.get("/animals", isAuthenticated, async (req, res) => {
   try {
+    // Récupère l'utilisateur connecté depuis le middleware
     const user = req.user;
 
+    // Récupère tous les animaux de cet utilisateur, actifs et archivés
     const allAnimals = await Animal.find({ userRef: user._id });
 
+    // Récupère le paramètre isArchived envoyé dans l'URL
+    // Convertit la valeur "true" en booléen true, sinon false
     const isArchived = req.query.isArchived === "true";
 
+    // Récupère uniquement les animaux correspondant au filtre
+    // populate récupère les informations de l'espèce grâce à son ID
     const animals = await Animal.find({
       userRef: user._id,
       isArchived,
     }).populate("speciesRef");
 
+    // Prépare les données des animaux pour la réponse API
     const animalsData = animals.map((animal) => ({
       name: animal.name,
       type: animal.speciesRef.name,
@@ -25,17 +32,13 @@ router.get("/animals", isAuthenticated, async (req, res) => {
     }));
 
     let activeAnimal = 0;
+    let archivedAnimal = 0;
 
+    // Parcours tous les animaux de l'utilisateur si l'animal et augmente le compteur selon son état
     for (let i = 0; i < allAnimals.length; i++) {
       if (!allAnimals[i].isArchived) {
         activeAnimal++;
-      }
-    }
-
-    let archivedAnimal = 0;
-
-    for (let i = 0; i < allAnimals.length; i++) {
-      if (allAnimals[i].isArchived) {
+      } else {
         archivedAnimal++;
       }
     }
