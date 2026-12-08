@@ -9,33 +9,29 @@ router.get("/animals", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
 
-    const allAnimals = await Animal.find({ userRef: user._id });
-
     const isArchived = req.query.isArchived === "true";
 
-    const animals = await Animal.find({
-      userRef: user._id,
-      isArchived,
-    }).populate("speciesRef");
+    const animals = await Animal.find({ owner: user._id, isArchived });
 
     const animalsData = animals.map((animal) => ({
       name: animal.name,
-      type: animal.speciesRef.name,
+      type: animal.type,
       breed: animal.breed,
+      archiveReason: animal.archiveReason,
     }));
 
     let activeAnimal = 0;
 
-    for (let i = 0; i < allAnimals.length; i++) {
-      if (!allAnimals[i].isArchived) {
+    for (let i = 0; i < animals.length; i++) {
+      if (!animals[i].isArchived) {
         activeAnimal++;
       }
     }
 
     let archivedAnimal = 0;
 
-    for (let i = 0; i < allAnimals.length; i++) {
-      if (allAnimals[i].isArchived) {
+    for (let i = 0; i < animals.length; i++) {
+      if (animals[i].isArchived) {
         archivedAnimal++;
       }
     }
