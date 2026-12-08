@@ -28,12 +28,16 @@ const isAuthenticated = async (req, res, next) => {
     }
 
     // Hashage du token reçu :
-    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex")
+      .slice(0, 32);
 
     // Recherche de l'utilisateur avec un token valide et non expiré :
     const user = await User.findOne({
-      token: hashedToken,
-      tokenExpiresAt: { $gt: new Date() },
+      "token.value": hashedToken,
+      "token.expiredAt": { $gt: new Date() },
     });
 
     // Vérification de l'existence de l'utilisateur :

@@ -73,7 +73,11 @@ router.post("/user/signup", validatePassword("password"), async (req, res) => {
     const token = crypto.randomBytes(16).toString("hex");
 
     // Hashage du token avec SHA-256 :
-    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex")
+      .slice(0, 32);
 
     // Définition de la durée de validité du token (7 jours) :
     const tokenExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -84,8 +88,10 @@ router.post("/user/signup", validatePassword("password"), async (req, res) => {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       hash: hash,
-      token: hashedToken,
-      tokenExpiresAt: tokenExpiresAt,
+      token: {
+        value: hashedToken,
+        expiredAt: tokenExpiresAt,
+      },
     });
 
     // Sauvegarde de l'utilisateur en BDD :
@@ -100,8 +106,8 @@ router.post("/user/signup", validatePassword("password"), async (req, res) => {
       token: token,
     });
   } catch (error) {
-    // Gestion d'un éventuel doublon en BDD :
-    if (error.code === 11000) {
+    // Gestion d'un éventuel doublon d'email en BDD : error.keyPattern permet d'identifier le champ concerné par l'erreur d'unicité MongoDB
+    if (error.code === 11000 && error.keyPattern?.email) {
       return res.status(409).json({
         message: "L'email est déjà utilisé",
       });
@@ -178,14 +184,18 @@ router.post("/user/signin", async (req, res) => {
     const token = crypto.randomBytes(16).toString("hex");
 
     // Hashage du nouveau token :
-    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex")
+      .slice(0, 32);
 
     // Définition de la nouvelle date d'expiration :
     const tokenExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
     // Mise à jour du token de l'utilisateur :
-    user.token = hashedToken;
-    user.tokenExpiresAt = tokenExpiresAt;
+    user.token.value = hashedToken;
+    user.token.expiredAt = tokenExpiresAt;
 
     // Sauvegarde des modifications en BDD :
     await user.save();
@@ -212,8 +222,8 @@ router.post("/user/logout", isAuthenticated, async (req, res) => {
     const user = req.user;
 
     // Invalidation du token et de sa date d'expiration :
-    user.token = null;
-    user.tokenExpiresAt = null;
+    user.token.value = null;
+    user.token.expiredAt = null;
 
     // Sauvegarde des modifications en BDD :
     await user.save();
@@ -227,16 +237,6 @@ router.post("/user/logout", isAuthenticated, async (req, res) => {
       message: "Erreur interne du serveur",
     });
   }
-});
-
-// Route temporaire pour tester le middleware :
-router.get("/test/auth", isAuthenticated, async (req, res) => {
-  return res.status(200).json({
-    message: "Authentification réussie",
-    _id: req.user._id,
-    firstName: req.user.firstName,
-    lastName: req.user.lastName,
-  });
 });
 
 module.exports = router;
