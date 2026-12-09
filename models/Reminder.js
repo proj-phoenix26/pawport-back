@@ -6,23 +6,30 @@ const reminderSchema = new mongoose.Schema(
     treatmentRef: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Treatment",
-      required: true,
+      required: [true, "La référence du traitement est obligatoire."],
     },
     date: {
       type: Date,
-      required: true,
+      required: [true, "La date du rappel est obligatoire."],
     },
     modes: {
       type: [
         {
           type: String,
-          enum: Object.values(REMINDER_MODES),
+          enum: {
+            values: Object.values(REMINDER_MODES),
+            message: "Le mode de rappel '{VALUE}' est invalide.",
+          },
         },
       ],
-      required: true,
+      required: [true, "Au moins un mode de rappel est obligatoire."],
       validate: {
         validator: (modes) => {
-          return modes.length > 0 && new Set(modes).size === modes.length;
+          return (
+            Array.isArray(modes) &&
+            modes.length > 0 &&
+            new Set(modes).size === modes.length
+          );
         },
         message: "Au moins un mode de rappel unique est requis.",
       },
