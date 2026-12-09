@@ -63,19 +63,55 @@ router.post("/animal/add", isAuthenticated, fileUpload(), async (req, res) => {
 
     const { name, speciesRef, breed, microchipNumber, weight } = req.body;
 
+    if (!name || !name.trim()) {
+      return res.status(400).json({ message: "Name is required" });
+    }
+
+    if (!speciesRef) {
+      return res.status(400).json({ message: "Species is required" });
+    }
+
+    const species = await Species.findById(speciesRef);
+
+    if (!species) {
+      return res.status(400).json({ message: "Species not found" });
+    }
+
+    if (
+      weight !== undefined &&
+      (isNaN(Number(weight)) || Number(weight) <= 0)
+    ) {
+      return res.status(400).json({ message: "Weight must be greater than 0" });
+    }
+
+    if (microchipNumber && !/^\d{15}$/.test(microchipNumber)) {
+      return res.status(400).json({ message: "Invalid microchip number" });
+    }
+
+    if (microchipNumber) {
+      const existingAnimal = await Animal.findOne({ microchipNumber });
+
+      if (existingAnimal) {
+        return res.status(400).json({
+          message: "This microchip number is already registered",
+        });
+      }
+    }
+
     const newAnimal = new Animal({
       name,
       speciesRef,
       breed,
       microchipNumber,
-      weight: [
-        {
-          value: Number(weight),
-          date: new Date(),
-        },
-      ],
       userRef: user._id,
     });
+
+    if (weight !== undefined) {
+      newAnimal.weight.push({
+        value: Number(weight),
+        date: new Date(),
+      });
+    }
 
     await newAnimal.save();
 
