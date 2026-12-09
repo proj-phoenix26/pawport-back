@@ -5,6 +5,7 @@ const validatePassword = require("../middlewares/validatePassword");
 const User = require("../models/User");
 const Treatment = require("../models/Treatment");
 const Reminder = require("../models/Reminder");
+const Document = require("../models/Document");
 const Animal = require("../models/Animal");
 const cloudinary = require("cloudinary").v2;
 const mongoose = require("mongoose");
@@ -87,15 +88,14 @@ router.put(
         });
       }
       const isValid = await argon2.verify(user.hash, currentPassword);
-      if (!currentPassword) {
+      if (!isValid) {
         return res.status(403).json({
           message: "Le mot de passe actuel est incorrect",
         });
       }
       const newHash = await argon2.hash(newPassword);
       user.hash = newHash;
-      user.token = "";
-      user.tokenExpiresAt = {};
+      user.token = {};
       await user.save();
       return res.status(200).json({
         message: "Mot de passe modifié avec succès",
