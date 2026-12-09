@@ -9,7 +9,7 @@ const isAuthenticated = async (req, res, next) => {
     // Vérification de la présence du token Bearer :
     if (!authorization || !authorization.startsWith("Bearer ")) {
       return res.status(401).json({
-        message: "Authentification requise",
+        message: "Authentification requise.",
       });
     }
 
@@ -23,7 +23,7 @@ const isAuthenticated = async (req, res, next) => {
 
     if (!isValid) {
       return res.status(401).json({
-        message: "Token invalide",
+        message: "Token invalide.",
       });
     }
 
@@ -43,7 +43,7 @@ const isAuthenticated = async (req, res, next) => {
     // Vérification de l'existence de l'utilisateur :
     if (!user) {
       return res.status(401).json({
-        message: "Token invalide ou expiré",
+        message: "Token invalide ou expiré.",
       });
     }
 
@@ -54,7 +54,7 @@ const isAuthenticated = async (req, res, next) => {
     next();
   } catch (error) {
     return res.status(500).json({
-      message: "Erreur interne du serveur",
+      message: "Erreur interne du serveur.",
     });
   }
 };

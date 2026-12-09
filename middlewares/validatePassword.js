@@ -5,14 +5,14 @@ const validatePassword = (field) => {
     // Vérification de la présence et du type du mot de passe :
     if (!password || typeof password !== "string") {
       return res.status(400).json({
-        message: "Le mot de passe doit être renseigné",
+        message: "Le mot de passe doit être renseigné.",
       });
     }
 
     // Vérification de la longueur du mot de passe :
     if (password.length < 12 || password.length > 64) {
       return res.status(400).json({
-        message: "Le mot de passe doit contenir entre 12 et 64 caractères",
+        message: "Le mot de passe doit contenir entre 12 et 64 caractères.",
       });
     }
 
@@ -21,7 +21,7 @@ const validatePassword = (field) => {
 
     if (!uppercaseRegex.test(password)) {
       return res.status(400).json({
-        message: "Le mot de passe doit contenir au moins une majuscule",
+        message: "Le mot de passe doit contenir au moins une majuscule.",
       });
     }
 
@@ -30,7 +30,7 @@ const validatePassword = (field) => {
 
     if (!numberRegex.test(password)) {
       return res.status(400).json({
-        message: "Le mot de passe doit contenir au moins un chiffre",
+        message: "Le mot de passe doit contenir au moins un chiffre.",
       });
     }
 
@@ -39,7 +39,7 @@ const validatePassword = (field) => {
 
     if (!specialCharacterRegex.test(password)) {
       return res.status(400).json({
-        message: "Le mot de passe doit contenir au moins un caractère spécial",
+        message: "Le mot de passe doit contenir au moins un caractère spécial.",
       });
     }
 
