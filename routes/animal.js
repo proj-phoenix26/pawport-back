@@ -1,7 +1,6 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const cloudinary = require("cloudinary").v2;
-const fileUpload = require("express-fileupload");
 const router = express.Router();
 const isAuthenticated = require("../middlewares/isAuthenticated");
 
@@ -14,7 +13,7 @@ const convertToBase64 = (file) => {
   return `data:${file.mimetype};base64,${file.data.toString("base64")}`;
 };
 
-router.get("/animals", isAuthenticated, async (req, res) => {
+router.post("/animal/add", isAuthenticated, async (req, res) => {
   try {
     // Récupère l'utilisateur connecté depuis le middleware
     const user = req.user;
@@ -62,15 +61,20 @@ router.post("/animal/add", isAuthenticated, fileUpload(), async (req, res) => {
   try {
     const user = req.user;
 
-    const { name, type, breed, chipNumber, weigth } = req.body;
+    const { name, speciesRef, breed, microchipNumber, weight } = req.body;
 
     const newAnimal = new Animal({
-      firstName: name,
-      animalType: type,
-      animalBreed: breed,
-      chipNumber,
-      weigth,
-      owner: user._id,
+      name,
+      speciesRef,
+      breed,
+      microchipNumber,
+      weight: [
+        {
+          value: Number(weight),
+          date: new Date(),
+        },
+      ],
+      userRef: user._id,
     });
 
     await newAnimal.save();
@@ -84,11 +88,11 @@ router.post("/animal/add", isAuthenticated, fileUpload(), async (req, res) => {
           folder: `animal/add${newAnimal._id}`,
         },
       );
-      newAnimal.animal_image = result.secure_url;
+      newAnimal.avatarUrl = result.secure_url;
 
       await newAnimal.save();
     }
-    return res.status(201).json();
+    return res.status(201).json(newAnimal);
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
