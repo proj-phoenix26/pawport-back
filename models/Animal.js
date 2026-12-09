@@ -9,6 +9,8 @@ const animalSchema = new mongoose.Schema(
       set: (value) => {
         return value.charAt(0).toUpperCase() + value.slice(1);
       },
+      minlength: 1,
+      maxlength: 30,
     },
     avatarUrl: {
       type: String,
