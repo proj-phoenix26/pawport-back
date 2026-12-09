@@ -4,30 +4,47 @@ const animalSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: true,
+      required: [true, "Le nom est obligatoire."],
       trim: true,
       set: (value) => {
+        if (!value) return value;
         return value.charAt(0).toUpperCase() + value.slice(1);
       },
-      minlength: 1,
-      maxlength: 30,
+      minlength: [1, "Le nom doit contenir au moins 1 caractère."],
+      maxlength: [30, "Le nom ne doit pas dépasser 30 caractères."],
     },
-    avatarUrl: {
-      type: String,
-      default: null,
-      trim: true,
-      validate: {
-        validator: (url) => {
-          if (!url) return true;
-          try {
-            const parsedUrl = new URL(url);
-            return ["http:", "https:"].includes(parsedUrl.protocol);
-          } catch {
-            return false;
-          }
+    avatar: {
+      type: new mongoose.Schema(
+        {
+          publicId: {
+            type: String,
+            required: [
+              true,
+              "L'identifiant public de l'avatar est obligatoire.",
+            ],
+            trim: true,
+          },
+          url: {
+            type: String,
+            required: [true, "L'URL de l'avatar est obligatoire."],
+            trim: true,
+            validate: {
+              validator: (url) => {
+                if (!url) return true;
+                try {
+                  const parsedUrl = new URL(url);
+                  return ["http:", "https:"].includes(parsedUrl.protocol);
+                } catch {
+                  return false;
+                }
+              },
+              message: "L'URL de l'avatar est invalide.",
+            },
+          },
         },
-        message: "L'URL de l'avatar est invalide.",
-      },
+        { _id: false },
+      ),
+      default: null,
     },
     breed: {
       type: String,
@@ -38,26 +55,32 @@ const animalSchema = new mongoose.Schema(
       type: String,
       default: null,
       trim: true,
-      set: (value) => (value === "" ? null : value),
+      set: (value) =>
+        typeof value === "string" && value.trim() === "" ? null : value,
       match: [
         /^\d{15}$/,
-        "15 chiffres, sans espaces. Laisse ce champ vide si tu ne connais pas le numéro.",
+        "Le numéro de puce doit contenir exactement 15 chiffres, sans espaces.",
       ],
     },
-    weight: [
-      {
-        value: {
-          type: Number,
-          default: null,
-        },
-        date: {
-          type: Date,
-          required: function () {
-            return this.value != null;
+    weight: {
+      type: [
+        new mongoose.Schema(
+          {
+            value: {
+              type: Number,
+              required: [true, "Le poids est obligatoire."],
+              min: [0.1, "Le poids doit être supérieur à 0."],
+            },
+            date: {
+              type: Date,
+              required: [true, "La date du poids est obligatoire."],
+            },
           },
-        },
-      },
-    ],
+          { _id: false },
+        ),
+      ],
+      default: [],
+    },
     isArchived: {
       type: Boolean,
       default: false,
@@ -65,12 +88,12 @@ const animalSchema = new mongoose.Schema(
     userRef: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required: [true, "La référence de l'utilisateur est obligatoire."],
     },
     speciesRef: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Species",
-      required: true,
+      required: [true, "L'espèce de l'animal est obligatoire."],
     },
     veterinaryRef: {
       type: mongoose.Schema.Types.ObjectId,
