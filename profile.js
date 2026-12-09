@@ -2,8 +2,10 @@ const router = express.Router();
 const express = require("express");
 const isAuthenticated = require("../isAuthenticated");
 const validatePassword = require("../validatePassword");
-const User = require("../models/User");
-const mongoose = require("mongoose");
+const User = require("./models/User");
+const Treatment = require("./models/Treatment");
+const Reminder = require("./models/Reminder");
+const Animal = require("./models/Animal");
 const cloudinary = require("cloudinary").v2;
 const fileUpload = require("express-fileupload");
 const argon2 = require("argon2");
@@ -20,7 +22,12 @@ router.get("/user/", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
     const userDetails = await User.findById(user);
-    return res.status(200).json(userDetails);
+    return res.status(200).json({
+      firstName: userDetails.firstName,
+      lastName: userDetails.lastName,
+      email: userDetails.email,
+      avatar: userDetails.avatarUrl,
+    });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
@@ -90,10 +97,37 @@ router.put(
 router.delete("/user/delete/", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
-    await mongoose.model("Treatment").deleteMany({ userId: user._id });
-    await mongoose.model("Reminder").deleteMany({ userId: user._id });
-    await mongoose.model("Document").deleteMany({ userId: user._id });
-    await mongoose.model("Animal").deleteMany({ userId: user._id });
+    const document = await Document.findById(documentId).populate({
+      path: "animalRef",
+      populate: {
+        path: "userRef",
+      },
+    });
+    const treatment = await Treatment.findById(treatmentId).populate({
+      path: "animalRef",
+      populate: {
+        path: "userRef",
+      },
+    });
+    const reminder = await Reminder.findById(reminderId).populate({
+      path: "treatmentRef",
+      populate: {
+        path: "animalRef",
+        populate: {
+          path: "userRef",
+        },
+      },
+    });
+    if (reminder) {
+      await Reminder.deleteMany({ userId: reminder });
+    }
+    if (treatment) {
+      await Treatment.deleteMany({ userId: treatment });
+    }
+    if (document) {
+      await Document.deleteMany({ userId: document });
+    }
+    await Animal.deleteMany({ userId: user._id });
     await User.deleteOne({ _id: user._id });
     return res.status(200).json({
       message: "Utilisateur et données supprimées !",
