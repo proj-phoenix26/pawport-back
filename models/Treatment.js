@@ -5,16 +5,24 @@ const treatmentSchema = new mongoose.Schema(
     animalRef: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Animal",
-      required: true,
+      required: [true, "La référence de l'animal est obligatoire."],
     },
     name: {
       type: String,
-      required: true,
+      required: [true, "Le nom du traitement est obligatoire."],
       trim: true,
+      minlength: [
+        1,
+        "Le nom du traitement doit contenir au moins 1 caractère.",
+      ],
+      maxlength: [
+        100,
+        "Le nom du traitement ne doit pas dépasser 100 caractères.",
+      ],
     },
     date: {
       type: Date,
-      required: true,
+      required: [true, "La date du traitement est obligatoire."],
     },
   },
   {
