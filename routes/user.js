@@ -14,20 +14,20 @@ router.post("/user/signup", validatePassword("password"), async (req, res) => {
 
     // vérification de l'existence de l'email :
     if (!email || typeof email !== "string") {
-      return res.status(400).json({ message: "L'email doit être renseigné" });
+      return res.status(400).json({ message: "L'email doit être renseigné." });
     }
 
     // Vérification du prénom :
     if (!firstName || typeof firstName !== "string") {
       return res.status(400).json({
-        message: "Le prénom doit être renseigné",
+        message: "Le prénom doit être renseigné.",
       });
     }
 
     // Vérification du nom :
     if (!lastName || typeof lastName !== "string") {
       return res.status(400).json({
-        message: "Le nom doit être renseigné",
+        message: "Le nom doit être renseigné.",
       });
     }
 
@@ -40,20 +40,20 @@ router.post("/user/signup", validatePassword("password"), async (req, res) => {
     if (!emailRegex.test(normalizedEmail)) {
       return res
         .status(400)
-        .json({ message: "Le format de l'email est invalide" });
+        .json({ message: "Le format de l'email est invalide." });
     }
 
     // Vérification de la longueur du prénom :
-    if (firstName.trim().length < 1 || firstName.trim().length > 50) {
+    if (firstName.trim().length < 1 || firstName.trim().length > 20) {
       return res.status(400).json({
-        message: "Le prénom doit contenir entre 1 et 50 caractères",
+        message: "Le prénom doit contenir entre 1 et 20 caractères.",
       });
     }
 
     // Vérification de la longueur du nom :
-    if (lastName.trim().length < 1 || lastName.trim().length > 50) {
+    if (lastName.trim().length < 1 || lastName.trim().length > 30) {
       return res.status(400).json({
-        message: "Le nom doit contenir entre 1 et 50 caractères",
+        message: "Le nom doit contenir entre 1 et 30 caractères.",
       });
     }
 
@@ -62,7 +62,7 @@ router.post("/user/signup", validatePassword("password"), async (req, res) => {
 
     if (existingEmail) {
       return res.status(409).json({
-        message: "L'email est déjà utilisé",
+        message: "L'email est déjà utilisé.",
       });
     }
 
@@ -103,18 +103,21 @@ router.post("/user/signup", validatePassword("password"), async (req, res) => {
       firstName: newUser.firstName,
       lastName: newUser.lastName,
       email: newUser.email,
-      token: token,
+      token: {
+        value: token,
+        expiredAt: tokenExpiresAt,
+      },
     });
   } catch (error) {
     // Gestion d'un éventuel doublon d'email en BDD : error.keyPattern permet d'identifier le champ concerné par l'erreur d'unicité MongoDB
     if (error.code === 11000 && error.keyPattern?.email) {
       return res.status(409).json({
-        message: "L'email est déjà utilisé",
+        message: "L'email est déjà utilisé.",
       });
     }
 
     return res.status(500).json({
-      message: "Erreur interne du serveur",
+      message: "Erreur interne du serveur.",
     });
   }
 });
@@ -128,21 +131,21 @@ router.post("/user/signin", async (req, res) => {
     // Vérification de l'email :
     if (!email || typeof email !== "string") {
       return res.status(400).json({
-        message: "L'email doit être renseigné",
+        message: "L'email doit être renseigné.",
       });
     }
 
     // Vérification du mot de passe :
     if (!password || typeof password !== "string") {
       return res.status(400).json({
-        message: "Le mot de passe doit être renseigné",
+        message: "Le mot de passe doit être renseigné.",
       });
     }
 
     // Vérification de la longueur maximale du mot de passe :
     if (password.length > 64) {
       return res.status(400).json({
-        message: "Le mot de passe est invalide",
+        message: "Le mot de passe est invalide.",
       });
     }
 
@@ -154,7 +157,7 @@ router.post("/user/signin", async (req, res) => {
 
     if (!emailRegex.test(normalizedEmail)) {
       return res.status(400).json({
-        message: "Le format de l'email est invalide",
+        message: "Le format de l'email est invalide.",
       });
     }
 
@@ -166,7 +169,7 @@ router.post("/user/signin", async (req, res) => {
     // Vérification de l'existence de l'utilisateur :
     if (!user) {
       return res.status(401).json({
-        message: "Email ou mot de passe incorrect",
+        message: "E-mail ou mot de passe incorrect.",
       });
     }
 
@@ -176,7 +179,7 @@ router.post("/user/signin", async (req, res) => {
     // Si le mot de passe est incorrect :
     if (!isValid) {
       return res.status(401).json({
-        message: "Email ou mot de passe incorrect",
+        message: "E-mail ou mot de passe incorrect.",
       });
     }
 
@@ -206,11 +209,14 @@ router.post("/user/signin", async (req, res) => {
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
-      token: token,
+      token: {
+        value: token,
+        expiredAt: tokenExpiresAt,
+      },
     });
   } catch (error) {
     return res.status(500).json({
-      message: "Erreur interne du serveur",
+      message: "Erreur interne du serveur.",
     });
   }
 });
@@ -230,7 +236,7 @@ router.post("/user/logout", isAuthenticated, async (req, res) => {
 
     // Confirmation de la déconnexion :
     return res.status(200).json({
-      message: "Déconnexion réussie",
+      message: "Déconnexion réussie.",
     });
   } catch (error) {
     return res.status(500).json({
