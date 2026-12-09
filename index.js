@@ -20,6 +20,10 @@ app.get("/health", (_, res) => {
 const userRoutes = require("./routes/user");
 app.use(userRoutes);
 
+// routes gestion du compte :
+const profileRoutes = require("./routes/profile");
+app.use(profileRoutes);
+
 // route de bienvenue :
 app.get("/", (req, res) => {
   try {
