@@ -25,6 +25,10 @@ app.use(userRoutes);
 const animalRoutes = require("./routes/animal");
 app.use(animalRoutes);
 
+// routes gestion du compte :
+const profileRoutes = require("./routes/profile");
+app.use(profileRoutes);
+
 app.all(/.*/, (req, res) => {
   res.status(404).json({
     error: "Not Found",
