@@ -31,6 +31,10 @@ app.use(animalRoutes);
 const profileRoutes = require("./routes/profile");
 app.use(profileRoutes);
 
+// Routes de gestion des rappels :
+const reminderRoutes = require("./routes/reminder");
+app.use(reminderRoutes);
+
 app.all(/.*/, (req, res) => {
   res.status(404).json({
     error: "Not Found",
