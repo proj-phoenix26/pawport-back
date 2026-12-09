@@ -118,13 +118,13 @@ router.delete("/user/delete/", isAuthenticated, async (req, res) => {
         },
       },
     });
-    if (reminder) {
+    if (reminder === user) {
       await Reminder.deleteMany({ userId: reminder });
     }
-    if (treatment) {
+    if (treatment === user) {
       await Treatment.deleteMany({ userId: treatment });
     }
-    if (document) {
+    if (document === user) {
       await Document.deleteMany({ userId: document });
     }
     await Animal.deleteMany({ userId: user._id });
