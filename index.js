@@ -41,6 +41,10 @@ app.use(reminderRoutes);
 const passportRoutes = require("./routes/animalPassport");
 app.use(passportRoutes);
 
+// Route d'ajout d'un soin :
+const treatmentRoutes = require("./routes/treatment");
+app.use(treatmentRoutes);
+
 app.all(/.*/, (req, res) => {
   res.status(404).json({
     error: "Not Found",
