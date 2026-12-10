@@ -13,7 +13,7 @@ const convertToBase64 = (file) => {
   return `data:${file.mimetype};base64,${file.data.toString("base64")}`;
 };
 
-router.post("/animal/add", isAuthenticated, async (req, res) => {
+router.get("/animals", isAuthenticated, async (req, res) => {
   try {
     // Récupère l'utilisateur connecté depuis le middleware
     const user = req.user;
@@ -37,6 +37,7 @@ router.post("/animal/add", isAuthenticated, async (req, res) => {
       name: animal.name,
       type: animal.speciesRef.name,
       breed: animal.breed,
+      avatar: animal.avatar?.url || null,
     }));
 
     let activeAnimal = 0;
@@ -57,7 +58,7 @@ router.post("/animal/add", isAuthenticated, async (req, res) => {
   }
 });
 
-router.post("/animal/add", isAuthenticated, fileUpload(), async (req, res) => {
+router.post("/animal/add", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
 
@@ -124,7 +125,10 @@ router.post("/animal/add", isAuthenticated, fileUpload(), async (req, res) => {
           folder: `animal/add${newAnimal._id}`,
         },
       );
-      newAnimal.avatarUrl = result.secure_url;
+      newAnimal.avatar = {
+        publicId: result.public_id,
+        url: result.secure_url,
+      };
 
       await newAnimal.save();
     }
