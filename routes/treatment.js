@@ -7,8 +7,6 @@ const Animal = require("../models/Animal");
 const Treatment = require("../models/Treatment");
 const Reminder = require("../models/Reminder");
 
-mongoose.connect(process.env.MONGODB_URI);
-
 // Affichage des soins :
 router.get("/treatments/:animalId", isAuthenticated, async (req, res) => {
   try {
@@ -32,7 +30,7 @@ router.get("/treatments/:animalId", isAuthenticated, async (req, res) => {
 
     // Recup tout les traitements associés à l'animal
     const treatments = await Treatment.find({
-      animalId,
+      animalRef: animalId,
     });
 
     // Renvoie au front les éléments nécéssaire à l'affichage.
