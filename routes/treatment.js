@@ -16,7 +16,12 @@ router.get("/treatments/:animalId", isAuthenticated, async (req, res) => {
     // Récupère l'ID de l'animal depuis l'URL
     const { animalId } = req.params;
 
-    // Vérifie que l'animal appartien à l'utilisateur et n'est pas archivé
+    // Vérifie la validité de l'ID de l'animal
+    if (!mongoose.Types.ObjectId.isValid(animalId)) {
+      return res.status(400).json({ message: "ID animal invalide" });
+    }
+
+    // Vérifie que l'animal appartient à l'utilisateur et n'est pas archivé
     const animal = await Animal.findOne({
       _id: animalId,
       userRef: user._id,
@@ -28,31 +33,41 @@ router.get("/treatments/:animalId", isAuthenticated, async (req, res) => {
       return res.status(404).json({ message: "Animal introuvable ou archivé" });
     }
 
-    // Recup tout les traitements associés à l'animal
+    // Récupère tous les traitements associés à l'animal
     const treatments = await Treatment.find({
-      animalRef: animalId,
+      animalRef: animal._id,
+    }).sort({ date: -1 });
+
+    // Récupère les ID des traitements
+    const treatmentIds = treatments.map((element) => element._id);
+
+    // Récupère les rappels associés aux traitements
+    const reminders = await Reminder.find({
+      treatmentRef: { $in: treatmentIds },
     });
 
-    // Renvoie au front les éléments nécéssaire à l'affichage.
-    const treatmentsList = await Promise.all(
-      treatments.map(async (element) => {
-        const reminder = await Reminder.findOne({ treatmentRef: element._id });
+    // Renvoie au front les éléments nécessaires à l'affichage
+    const treatmentsList = treatments.map((element) => {
+      const reminder = reminders.find(
+        (reminder) =>
+          reminder.treatmentRef.toString() === element._id.toString(),
+      );
 
-        // Si un reminder existe je l'envoie
-        if (reminder) {
-          return {
-            name: element.name,
-            date: element.date,
-            reminderDate: reminder.date,
-          };
-        }
-        // Sinon je renvoie juste le nom du traitement et la date d'ajout
+      // Si un reminder existe je l'envoie
+      if (reminder) {
         return {
           name: element.name,
           date: element.date,
+          reminderDate: reminder.date,
         };
-      }),
-    );
+      }
+
+      // Sinon je renvoie juste le nom du traitement et la date d'ajout
+      return {
+        name: element.name,
+        date: element.date,
+      };
+    });
 
     res.status(200).json(treatmentsList);
   } catch (error) {
