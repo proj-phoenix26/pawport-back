@@ -10,18 +10,7 @@ app.use(cors());
 app.use(express.json());
 app.use(fileUpload());
 
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
-
 mongoose.connect(process.env.MONGODB_URI);
-cloudinary.config({
-  cloud_name: "process.env.CLOUDINARY_URL",
-  api_key: "process.env.API_KEY",
-  api_secret: "process.env.API_SECRET",
-});
 
 // Route de healthcheck :
 app.get("/healthz", (_, res) => {
