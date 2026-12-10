@@ -1,9 +1,9 @@
+require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cloudinary = require("cloudinary").v2;
 const cors = require("cors");
 const fileUpload = require("express-fileupload");
-require("dotenv").config();
 
 const app = express();
 app.use(cors());
