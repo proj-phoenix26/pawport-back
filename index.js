@@ -17,6 +17,11 @@ cloudinary.config({
 });
 
 mongoose.connect(process.env.MONGODB_URI);
+cloudinary.config({
+  cloud_name: "process.env.CLOUDINARY_URL",
+  api_key: "process.env.API_KEY",
+  api_secret: "process.env.API_SECRET",
+});
 
 // Route de healthcheck :
 app.get("/healthz", (_, res) => {
@@ -43,6 +48,9 @@ app.use(profileRoutes);
 // Routes de gestion des rappels :
 const reminderRoutes = require("./routes/reminder");
 app.use(reminderRoutes);
+// routes gestion du passeport :
+const passportRoutes = require("./routes/animalPassport");
+app.use(passportRoutes);
 
 app.all(/.*/, (req, res) => {
   res.status(404).json({
