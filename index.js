@@ -9,11 +9,13 @@ app.use(express.json());
 
 mongoose.connect(process.env.MONGODB_URI);
 
-app.get("/health", (_, res) => {
-  return res.status(200).json({
-    status: "ok",
-    db: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
-  });
+// Route de healthcheck :
+app.get("/healthz", (_, res) => {
+  if (mongoose.connection.readyState === 1) {
+    res.status(200).send("OK");
+  } else {
+    res.status(500).send("Database connection failed");
+  }
 });
 
 const userRoutes = require("./routes/user");
