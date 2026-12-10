@@ -8,10 +8,7 @@ const convertToBase64 = (file) => {
   return `data:${file.mimetype};base64,${file.data.toString("base64")}`;
 };
 
-const app = express();
-app.use(express.json());
-
-// route consultation paseport:
+// route consultation passeport:
 router.get("/animal/passport/:id", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
@@ -33,8 +30,6 @@ router.get("/animal/passport/:id", isAuthenticated, async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 });
-
-module.exports = router;
 
 // route modification d'un passeport:
 router.put("/passeport/update/:id", isAuthenticated, async (req, res) => {
@@ -87,10 +82,15 @@ router.put("/archive/animal/:id", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
     const animalToArchive = await Animal.findById(req.params.id);
-    // if (user._id !== animalToArchive.userRef) {return res.status(400).json("Unauthorized !")}
-    animalToArchive.isArchived = true;
-    return res.status(200).json({ message: "Animal archivé !" });
+    if (user._id !== animalToArchive.userRef) {
+      return res.status(400).json("Unauthorized !");
+    } else {
+      animalToArchive.isArchived = true;
+      return res.status(200).json({ message: "Animal archivé !" });
+    }
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
 });
+
+module.exports = router;

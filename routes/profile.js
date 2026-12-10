@@ -38,10 +38,10 @@ router.get("/user/:id", isAuthenticated, async (req, res) => {
 router.put("/user/update/:id", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
-    if (req.body.firstName) {
+    if (req.body?.firstName) {
       user.firstName = req.body.firstName;
     }
-    if (req.body.lastName) {
+    if (req.body?.lastName) {
       user.lastName = req.body.lastName;
     }
     if (req.files) {
@@ -58,7 +58,7 @@ router.put("/user/update/:id", isAuthenticated, async (req, res) => {
         await cloudinary.uploader.destroy(oldPublicId);
       }
     }
-    if (req.body.email) {
+    if (req.body?.email) {
       user.email = req.body.email;
     }
     await user.save();
