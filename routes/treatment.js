@@ -10,17 +10,17 @@ const Reminder = require("../models/Reminder");
 mongoose.connect(process.env.MONGODB_URI);
 
 // Affichage des soins :
-router.get("/treatment/:animalRef", isAuthenticated, async (req, res) => {
+router.get("/treatments/:animalId", isAuthenticated, async (req, res) => {
   try {
     // Récup les infos user
     const user = req.user;
 
     // Récupère l'ID de l'animal depuis l'URL
-    const { animalRef } = req.params;
+    const { animalId } = req.params;
 
     // Vérifie que l'animal appartien à l'utilisateur et n'est pas archivé
     const animal = await Animal.findOne({
-      _id: animalRef,
+      _id: animalId,
       userRef: user._id,
       isArchived: false,
     });
@@ -32,20 +32,30 @@ router.get("/treatment/:animalRef", isAuthenticated, async (req, res) => {
 
     // Recup tout les traitements associés à l'animal
     const treatments = await Treatment.find({
-      animalRef,
+      animalId,
     });
 
     // Renvoie au front les éléments nécéssaire à l'affichage.
     const treatmentsList = await Promise.all(
       treatments.map(async (element) => {
         const reminder = await Reminder.findOne({ treatmentRef: element._id });
+
+        // Si un reminder existe je l'envoie
+        if (reminder) {
+          return {
+            name: element.name,
+            date: element.date,
+            reminderDate: reminder.date,
+          };
+        }
+        // Sinon je renvoie juste le nom du traitement et la date d'ajout
         return {
           name: element.name,
           date: element.date,
-          reminderDate: reminder ? reminder.date : null,
         };
       }),
     );
+
     res.status(200).json(treatmentsList);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -73,31 +83,45 @@ router.post("/treatment", isAuthenticated, async (req, res) => {
       return res.status(404).json({ message: "Animal introuvable ou archivé" });
     }
 
-    // Ajout du soin selon modèle.
-    const newTreatment = new Treatment({
-      name,
-      date,
-      animalRef,
-    });
+    const session = await mongoose.startSession();
 
-    await newTreatment.save();
+    try {
+      session.startTransaction();
 
-    // Ajout du rappel selon le choix de l'utilisateur ici addReminder représente true ou false.
-    let newReminder = null;
-
-    if (addReminder) {
-      newReminder = new Reminder({
-        treatmentRef: newTreatment._id,
-        date: reminderDate,
-        modes,
+      // ajout du soin selon le model.
+      const newTreatment = new Treatment({
+        name,
+        date,
+        animalRef,
       });
-      await newReminder.save();
-    }
 
-    res.status(200).json({
-      treatment: newTreatment,
-      reminder: newReminder || null,
-    });
+      await newTreatment.save({ session });
+
+      // Ajout du reminder
+      let newReminder = null;
+
+      if (addReminder) {
+        newReminder = new Reminder({
+          treatmentRef: newTreatment._id,
+          date: reminderDate,
+          modes,
+        });
+
+        await newReminder.save({ session });
+      }
+
+      await session.commitTransaction();
+
+      res.status(200).json({
+        treatment: newTreatment,
+        reminder: newReminder,
+      });
+    } catch (error) {
+      await session.abortTransaction();
+      res.status(500).json({ message: error.message });
+    } finally {
+      await session.endSession();
+    }
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
