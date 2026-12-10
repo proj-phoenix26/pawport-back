@@ -9,7 +9,6 @@ const Document = require("../models/Document");
 const Animal = require("../models/Animal");
 const cloudinary = require("cloudinary").v2;
 const mongoose = require("mongoose");
-const fileUpload = require("express-fileupload");
 const argon2 = require("argon2");
 
 const convertToBase64 = (file) => {
@@ -36,41 +35,38 @@ router.get("/user/:id", isAuthenticated, async (req, res) => {
 });
 
 // route modification profil :
-router.put(
-  "/user/update/:id",
-  isAuthenticated,
-  fileUpload(),
-  async (req, res) => {
-    try {
-      const user = req.user;
-      if (req.body.firstName) {
-        user.firstName = req.body.firstName;
-      }
-      if (req.body.lastName) {
-        user.lastName = req.body.lastName;
-      }
-      if (req.files) {
-        const oldPublicId = user.avatar?.publicId;
-        const base64Picture = convertToBase64(req.files.picture);
-        const profilePicture = await cloudinary.uploader.upload(base64Picture);
-        user.avatar = {
-          url: profilePicture.secure_url,
-          publicId: profilePicture.public_id,
-        };
-        if (oldPublicId) {
-          await cloudinary.uploader.destroy(oldPublicId);
-        }
-      }
-      if (req.body.email) {
-        user.email = req.body.email;
-      }
-      await user.save();
-      return res.status(200).json({ message: "Informations mises à jour !" });
-    } catch (error) {
-      return res.status(500).json({ message: error.message });
+router.put("/user/update/:id", isAuthenticated, async (req, res) => {
+  try {
+    const user = req.user;
+    if (req.body.firstName) {
+      user.firstName = req.body.firstName;
     }
-  },
-);
+    if (req.body.lastName) {
+      user.lastName = req.body.lastName;
+    }
+    if (req.files) {
+      const oldPublicId = user.avatar?.publicId;
+      const base64Picture = convertToBase64(req.files.picture);
+      const profilePicture = await cloudinary.uploader.upload(base64Picture, {
+        folder: `user/${user._id}`,
+      });
+      user.avatar = {
+        url: profilePicture.secure_url,
+        publicId: profilePicture.public_id,
+      };
+      if (oldPublicId) {
+        await cloudinary.uploader.destroy(oldPublicId);
+      }
+    }
+    if (req.body.email) {
+      user.email = req.body.email;
+    }
+    await user.save();
+    return res.status(200).json({ message: "Informations mises à jour !" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+});
 
 // Route modification mot de passe :
 router.put(

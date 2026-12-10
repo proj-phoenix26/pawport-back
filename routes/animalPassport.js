@@ -3,7 +3,6 @@ const router = express.Router();
 const isAuthenticated = require("../middlewares/isAuthenticated");
 const Animal = require("../models/Animal");
 const cloudinary = require("cloudinary").v2;
-const fileUpload = require("express-fileupload");
 
 const convertToBase64 = (file) => {
   return `data:${file.mimetype};base64,${file.data.toString("base64")}`;
@@ -38,30 +37,34 @@ router.get("/animal/passport/:id", isAuthenticated, async (req, res) => {
 module.exports = router;
 
 // route modification d'un passeport:
-router.put(
-  "/passeport/update/:id",
-  isAuthenticated,
-  fileUpload(),
-  async (req, res) => {
-    try {
-      const animalToUpdate = await Animal.findById(req.params.id);
+router.put("/passeport/update/:id", isAuthenticated, async (req, res) => {
+  try {
+    const user = req.user;
+    const animalToUpdate = await Animal.findById(req.params.id);
+    if (user._id !== animalToUpdate.userRef) {
+      return res.status(400).json("Unauthorized !");
+    } else {
       if (animalToUpdate.isArchived) {
         return res.status(400).json("Can't update archived animals");
       } else {
-        if (req.body.name) {
+        if (req.body?.name) {
           animalToUpdate.name = req.body.name;
         }
-        if (req.body.breed) {
+        if (req.body?.breed) {
           animalToUpdate.breed = req.body.breed;
         }
-        if (req.body.microchipNumber) {
+        if (req.body?.microchipNumber) {
           animalToUpdate.microchipNumber = req.body.microchipNumber;
         }
         if (req.files) {
           const oldPublicId = animalToUpdate.avatar?.publicId;
           const base64Picture = convertToBase64(req.files.picture);
-          const profilePicture =
-            await cloudinary.uploader.upload(base64Picture);
+          const profilePicture = await cloudinary.uploader.upload(
+            base64Picture,
+            {
+              folder: `animal/${animalToUpdate._id}`,
+            },
+          );
           animalToUpdate.avatar = {
             url: profilePicture.secure_url,
             publicId: profilePicture.public_id,
@@ -73,8 +76,21 @@ router.put(
         await animalToUpdate.save();
         return res.status(200).json({ message: "Informations mises à jour !" });
       }
-    } catch (error) {
-      return res.status(500).json({ message: error.message });
     }
-  },
-);
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+});
+
+// Route d'archivage d'un animal :
+router.put("/archive/animal/:id", isAuthenticated, async (req, res) => {
+  try {
+    const user = req.user;
+    const animalToArchive = await Animal.findById(req.params.id);
+    // if (user._id !== animalToArchive.userRef) {return res.status(400).json("Unauthorized !")}
+    animalToArchive.isArchived = true;
+    return res.status(200).json({ message: "Animal archivé !" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+});

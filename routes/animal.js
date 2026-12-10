@@ -122,7 +122,7 @@ router.post("/animal/add", isAuthenticated, async (req, res) => {
       const result = await cloudinary.uploader.upload(
         convertToBase64(picture),
         {
-          folder: `animal/add${newAnimal._id}`,
+          folder: `animal/${newAnimal._id}`,
         },
       );
       newAnimal.avatar = {
