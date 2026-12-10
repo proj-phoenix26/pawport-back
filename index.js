@@ -44,6 +44,9 @@ app.use(passportRoutes);
 // Route d'ajout d'un soin :
 const treatmentRoutes = require("./routes/treatment");
 app.use(treatmentRoutes);
+// Routes gestion des documents :
+const documentsRoutes = require("./routes/documents");
+app.use(documentsRoutes);
 
 app.all(/.*/, (req, res) => {
   res.status(404).json({
