@@ -1,7 +1,6 @@
 require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
-const cloudinary = require("cloudinary").v2;
 const cors = require("cors");
 const fileUpload = require("express-fileupload");
 
@@ -12,7 +11,7 @@ app.use(fileUpload());
 
 mongoose.connect(process.env.MONGODB_URI);
 
-// Route de healthcheck :
+// Route de health check :
 app.get("/healthz", (_, res) => {
   if (mongoose.connection.readyState === 1) {
     res.status(200).send("OK");
@@ -21,35 +20,33 @@ app.get("/healthz", (_, res) => {
   }
 });
 
-const homeRoutes = require("./routes/home");
-app.use(homeRoutes);
+// Routes pour l'accueil :
+app.use(require("./routes/home"));
 
-const userRoutes = require("./routes/user");
-app.use(userRoutes);
+// Routes pour les animaux :
+app.use(require("./routes/animal"));
 
-const animalRoutes = require("./routes/animal");
-app.use(animalRoutes);
+// Routes pour l'utilisateur :
+app.use(require("./routes/user"));
 
-// routes gestion du compte :
-const profileRoutes = require("./routes/profile");
-app.use(profileRoutes);
+// Routes pour le compte utilisateur :
+// Amélioration possible -> fusionner avec les routes /user
+app.use(require("./routes/profile"));
 
-// Routes de gestion des rappels :
-const reminderRoutes = require("./routes/reminder");
-app.use(reminderRoutes);
-// routes gestion du passeport :
-const passportRoutes = require("./routes/animalPassport");
-app.use(passportRoutes);
+// Routes pour les rappels :
+app.use(require("./routes/reminder"));
 
-const veterinaryRoutes = require("./routes/veterinary");
-app.use(veterinaryRoutes);
+// routes pour le passeport :
+app.use(require("./routes/animalPassport"));
 
-// Route d'ajout d'un soin :
-const treatmentRoutes = require("./routes/treatment");
-app.use(treatmentRoutes);
-// Routes gestion des documents :
-const documentsRoutes = require("./routes/documents");
-app.use(documentsRoutes);
+// Routes pour les vétérinaires :
+app.use(require("./routes/veterinary"));
+
+// Routes pour les soins :
+app.use(require("./routes/treatment"));
+
+// Routes pour les documents :
+app.use(require("./routes/documents"));
 
 app.all(/.*/, (req, res) => {
   res.status(404).json({

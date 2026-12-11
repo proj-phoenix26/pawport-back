@@ -16,6 +16,27 @@ router.get("/animal/passport/:id", isAuthenticated, async (req, res) => {
       .populate("speciesRef")
       .populate("veterinaryRef");
 
+    // Vérifier que l'animal existe
+    if (!animalDetails) {
+      return res.status(404).json({ message: "Animal introuvable." });
+    }
+
+    // Calcul de l'age de l'animal
+    const calculateAge = (dateOfBirth) => {
+      const today = new Date();
+      const birthDate = new Date(dateOfBirth);
+
+      let age = today.getFullYear() - birthDate.getFullYear();
+
+      const month = today.getMonth() - birthDate.getMonth();
+
+      if (month < 0 || (month === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+
+      return age;
+    };
+
     if (user._id.toString() !== animalDetails.userRef._id.toString()) {
       return res.status(400).json("Unauthorized !");
     } else {
@@ -24,6 +45,8 @@ router.get("/animal/passport/:id", isAuthenticated, async (req, res) => {
         breed: animalDetails.breed,
         species: animalDetails.speciesRef.name,
         microchip: animalDetails.microchipNumber,
+        dateOfBirth: animalDetails.dateOfBirth,
+        age: calculateAge(animalDetails.dateOfBirth),
         owner: user.firstName,
         veterinary: animalDetails.veterinaryRef
           ? {
@@ -78,6 +101,16 @@ router.put("/passeport/update/:id", isAuthenticated, async (req, res) => {
             await cloudinary.uploader.destroy(oldPublicId);
           }
         }
+        if (req.body?.dateOfBirth) {
+          animalToUpdate.dateOfBirth = req.body.dateOfBirth;
+        }
+        if (req.body?.weight) {
+          animalToUpdate.weight.push({
+            value: req.body.weight,
+            date: new Date(),
+          });
+        }
+
         await animalToUpdate.save();
         return res.status(200).json({ message: "Informations mises à jour !" });
       }

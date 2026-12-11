@@ -13,11 +13,6 @@ const animalSchema = new mongoose.Schema(
       minlength: [1, "Le nom doit contenir au moins 1 caractère."],
       maxlength: [30, "Le nom ne doit pas dépasser 30 caractères."],
     },
-    age: {
-      type: Number,
-      required: [true, "L'âge est obligatoire."],
-      min: [0, "L'âge ne doit pas être négatif."],
-    },
     dateOfBirth: {
       type: Date,
       required: [true, "La date de naissance est obligatoire."],

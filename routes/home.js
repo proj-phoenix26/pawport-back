@@ -24,6 +24,7 @@ router.get("/home", isAuthenticated, async (req, res) => {
 
     // Prépare les données des animaux pour la réponse API
     const animalsData = animals.map((animal) => ({
+      _id: animal._id,
       name: animal.name,
       type: animal.speciesRef.name,
       breed: animal.breed,
@@ -40,12 +41,12 @@ router.get("/home", isAuthenticated, async (req, res) => {
     // Parcours tous les animaux actifs et récupère les documents et les traitements lié à l'animal
     for (let i = 0; i < animals.length; i++) {
       const documents = await Document.find({
-        animalId: animals[i]._id,
+        animalRef: animals[i]._id,
       });
       documentsCount += documents.length;
 
       const health = await Treatment.find({
-        animalId: animals[i]._id,
+        animalRef: animals[i]._id,
       });
       healthCount += health.length;
     }
