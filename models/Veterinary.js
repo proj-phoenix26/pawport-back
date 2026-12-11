@@ -24,6 +24,13 @@ const veterinarySchema = new mongoose.Schema(
       minlength: [1, "Le nom doit contenir au moins 1 caractère."],
       maxlength: [30, "Le nom ne doit pas dépasser 30 caractères."],
     },
+    officeName: {
+      type: String,
+      required: [true, "Le nom du cabinet est obligatoire."],
+      trim: true,
+      minlength: [1, "Le nom du cabinet doit contenir au moins 1 caractère."],
+      maxlength: [50, "Le nom du cabinet ne doit pas dépasser 50 caractères."],
+    },
     address: {
       street: {
         type: String,
@@ -44,7 +51,6 @@ const veterinarySchema = new mongoose.Schema(
     },
     email: {
       type: String,
-      required: [true, "L'adresse email du vétérinaire est obligatoire."],
       trim: true,
       lowercase: true,
       match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "L'adresse email est invalide."], // [^\s@]+ => un ou plusieurs caractères sauf l'espace ou le caractère « @ »
@@ -52,10 +58,6 @@ const veterinarySchema = new mongoose.Schema(
     },
     phoneNumber: {
       type: String,
-      required: [
-        true,
-        "Le numéro de téléphone du vétérinaire est obligatoire.",
-      ],
       trim: true,
       unique: true,
     },
