@@ -22,6 +22,7 @@
   "homepage": "https://github.com/proj-phoenix26/pawport-back#readme",
   "dependencies": {
     "argon2": "^0.45.2",
+    "axios": "^1.22.0",
     "cloudinary": "^2.11.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
