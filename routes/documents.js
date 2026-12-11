@@ -18,24 +18,21 @@ router.post("/animal/document/add", isAuthenticated, async (req, res) => {
     if (!animalRef) {
       return res.status(400).json({ message: "Animal is required" });
     }
+    if (!req.files) {
+      return res.status(400).json({ message: "File is required !" });
+    }
 
+    const document = req.files.document;
+    const result = await cloudinary.uploader.upload(convertToBase64(document), {
+      folder: `document/${document.name}`,
+    });
     const newDocument = new Document({
       animalRef: animalRef,
       name: name,
+      publicId: result.public_id,
+      url: result.secure_url,
     });
-    if (req.files) {
-      const document = req.files.document;
 
-      const result = await cloudinary.uploader.upload(
-        convertToBase64(document),
-        {
-          folder: `document/${newDocument._id}`,
-        },
-      );
-      ((newDocument.publicId = result.public_id),
-        (newDocument.url = result.secure_url),
-        await newDocument.save());
-    }
     await newDocument.save();
   } catch (error) {
     return res.status(500).json({ message: error.message });
