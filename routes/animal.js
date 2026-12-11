@@ -1,13 +1,10 @@
 const express = require("express");
-const mongoose = require("mongoose");
 const cloudinary = require("cloudinary").v2;
 const router = express.Router();
 const isAuthenticated = require("../middlewares/isAuthenticated");
 
 const Animal = require("../models/Animal");
 const Species = require("../models/Species");
-
-mongoose.connect(process.env.MONGODB_URI);
 
 const convertToBase64 = (file) => {
   return `data:${file.mimetype};base64,${file.data.toString("base64")}`;

@@ -12,10 +12,11 @@ const convertToBase64 = (file) => {
 router.get("/animal/passport/:id", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
-    const animalDetails = await Animal.findById(req.params.id).populate(
-      "speciesRef",
-    );
-    if (user._id.toString() !== animalDetails.userRef.toString()) {
+    const animalDetails = await Animal.findById(req.params.id)
+      .populate("speciesRef")
+      .populate("veterinaryRef");
+
+    if (user._id.toString() !== animalDetails.userRef._id.toString()) {
       return res.status(400).json("Unauthorized !");
     } else {
       return res.status(200).json({
@@ -24,6 +25,15 @@ router.get("/animal/passport/:id", isAuthenticated, async (req, res) => {
         species: animalDetails.speciesRef.name,
         microchip: animalDetails.microchipNumber,
         owner: user.firstName,
+        veterinary: animalDetails.veterinaryRef
+          ? {
+              officeName: animalDetails.veterinaryRef.officeName,
+              firstName: animalDetails.veterinaryRef.firstName,
+              lastName: animalDetails.veterinaryRef.lastName,
+              phoneNumber: animalDetails.veterinaryRef.phoneNumber,
+              email: animalDetails.veterinaryRef.email,
+            }
+          : null,
       });
     }
   } catch (error) {
