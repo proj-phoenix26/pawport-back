@@ -41,6 +41,9 @@ app.use(reminderRoutes);
 const passportRoutes = require("./routes/animalPassport");
 app.use(passportRoutes);
 
+const veterinaryRoutes = require("./routes/veterinary");
+app.use(veterinaryRoutes);
+
 // Route d'ajout d'un soin :
 const treatmentRoutes = require("./routes/treatment");
 app.use(treatmentRoutes);
