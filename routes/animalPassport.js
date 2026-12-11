@@ -15,7 +15,7 @@ router.get("/animal/passport/:id", isAuthenticated, async (req, res) => {
     const animalDetails = await Animal.findById(req.params.id).populate(
       "speciesRef",
     );
-    if (user._id !== animalDetails.userRef) {
+    if (user._id.toString() !== animalDetails.userRef.toString()) {
       return res.status(400).json("Unauthorized !");
     } else {
       return res.status(200).json({
@@ -36,7 +36,7 @@ router.put("/passeport/update/:id", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
     const animalToUpdate = await Animal.findById(req.params.id);
-    if (user._id !== animalToUpdate.userRef) {
+    if (user._id.toString() !== animalToUpdate.userRef.toString()) {
       return res.status(400).json("Unauthorized !");
     } else {
       if (animalToUpdate.isArchived) {
@@ -57,7 +57,7 @@ router.put("/passeport/update/:id", isAuthenticated, async (req, res) => {
           const profilePicture = await cloudinary.uploader.upload(
             base64Picture,
             {
-              folder: `animal/${animalToUpdate._id}`,
+              folder: `animals/${animalToUpdate._id}`,
             },
           );
           animalToUpdate.avatar = {
@@ -82,10 +82,12 @@ router.put("/archive/animal/:id", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
     const animalToArchive = await Animal.findById(req.params.id);
-    if (user._id !== animalToArchive.userRef) {
+
+    if (user._id.toString() !== animalToArchive.userRef.toString()) {
       return res.status(400).json("Unauthorized !");
     } else {
       animalToArchive.isArchived = true;
+      await animalToArchive.save();
       return res.status(200).json({ message: "Animal archivé !" });
     }
   } catch (error) {
