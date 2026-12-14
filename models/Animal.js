@@ -115,6 +115,7 @@ const animalSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Species",
       required: [true, "L'espèce de l'animal est obligatoire."],
+      set: (value) => (value === "" ? undefined : value),
     },
     veterinaryRef: {
       type: mongoose.Schema.Types.ObjectId,
