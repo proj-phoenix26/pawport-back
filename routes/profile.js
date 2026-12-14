@@ -27,7 +27,7 @@ router.get("/user/:id", isAuthenticated, async (req, res) => {
       firstName: userDetails.firstName,
       lastName: userDetails.lastName,
       email: userDetails.email,
-      avatar: userDetails.avatar.url,
+      avatar: userDetails.avatar?.url || null,
     });
   } catch (error) {
     return res.status(500).json({ message: error.message });
