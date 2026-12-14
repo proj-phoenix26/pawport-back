@@ -47,6 +47,7 @@ router.get("/animal/passport/:id", isAuthenticated, async (req, res) => {
         microchip: animalDetails.microchipNumber,
         dateOfBirth: animalDetails.dateOfBirth,
         age: calculateAge(animalDetails.dateOfBirth),
+        sex: animalDetails.sex,
         owner: user.firstName,
         veterinary: animalDetails.veterinaryRef
           ? {
