@@ -43,6 +43,10 @@ router.get("/animal/passport/:id", isAuthenticated, async (req, res) => {
       return res.status(200).json({
         name: animalDetails.name,
         breed: animalDetails.breed,
+        avatar: animalDetails.avatar?.url || null,
+        icon: animalDetails.speciesRef.icon,
+        weight: animalDetails.weight,
+        isArchived: animalDetails.isArchived,
         species: animalDetails.speciesRef.name,
         microchip: animalDetails.microchipNumber,
         dateOfBirth: animalDetails.dateOfBirth,

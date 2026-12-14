@@ -60,31 +60,24 @@ router.post("/animal/add", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
 
-    const { name, speciesRef, breed, microchipNumber, weight } = req.body;
+    const {
+      name,
+      speciesRef,
+      breed,
+      microchipNumber,
+      weight,
+      sex,
+      dateOfBirth,
+    } = req.body;
 
-    if (!name || !name.trim()) {
-      return res.status(400).json({ message: "Name is required" });
-    }
+    if (speciesRef) {
+      const species = await Species.findById(speciesRef);
 
-    if (!speciesRef) {
-      return res.status(400).json({ message: "Species is required" });
-    }
-
-    const species = await Species.findById(speciesRef);
-
-    if (!species) {
-      return res.status(400).json({ message: "Species not found" });
-    }
-
-    if (
-      weight !== undefined &&
-      (isNaN(Number(weight)) || Number(weight) <= 0)
-    ) {
-      return res.status(400).json({ message: "Weight must be greater than 0" });
-    }
-
-    if (microchipNumber && !/^\d{15}$/.test(microchipNumber)) {
-      return res.status(400).json({ message: "Invalid microchip number" });
+      if (!species) {
+        return res
+          .status(400)
+          .json({ message: "L'éspèce séléctionnée n'existe pas" });
+      }
     }
 
     if (microchipNumber) {
@@ -99,6 +92,8 @@ router.post("/animal/add", isAuthenticated, async (req, res) => {
 
     const newAnimal = new Animal({
       name,
+      sex,
+      dateOfBirth,
       speciesRef,
       breed,
       microchipNumber,
@@ -132,6 +127,16 @@ router.post("/animal/add", isAuthenticated, async (req, res) => {
     }
     return res.status(201).json(newAnimal);
   } catch (error) {
+    if (error.name === "ValidationError") {
+      const errors = {};
+
+      for (const field in error.errors) {
+        errors[field] = error.errors[field].message;
+      }
+
+      return res.status(400).json({ errors });
+    }
+
     return res.status(500).json({ message: error.message });
   }
 });

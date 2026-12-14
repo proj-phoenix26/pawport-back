@@ -169,7 +169,7 @@ router.post("/user/signin", async (req, res) => {
     // Vérification de l'existence de l'utilisateur :
     if (!user) {
       return res.status(401).json({
-        message: "E-mail ou mot de passe incorrect.",
+        message: "Email ou mot de passe incorrect.",
       });
     }
 
@@ -179,7 +179,7 @@ router.post("/user/signin", async (req, res) => {
     // Si le mot de passe est incorrect :
     if (!isValid) {
       return res.status(401).json({
-        message: "E-mail ou mot de passe incorrect.",
+        message: "Email ou mot de passe incorrect.",
       });
     }
 
