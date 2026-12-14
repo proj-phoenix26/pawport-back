@@ -31,6 +31,7 @@ router.get("/animals", isAuthenticated, async (req, res) => {
 
     // Prépare les données des animaux pour la réponse API
     const animalsData = animals.map((animal) => ({
+      _id: animal._id,
       name: animal.name,
       type: animal.speciesRef.name,
       icon: animal.speciesRef.icon,
