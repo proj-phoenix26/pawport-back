@@ -33,6 +33,7 @@ router.get("/animals", isAuthenticated, async (req, res) => {
     const animalsData = animals.map((animal) => ({
       name: animal.name,
       type: animal.speciesRef.name,
+      icon: animal.speciesRef.icon,
       breed: animal.breed,
       avatar: animal.avatar?.url || null,
     }));
