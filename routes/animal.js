@@ -37,6 +37,7 @@ router.get("/animals", isAuthenticated, async (req, res) => {
       icon: animal.speciesRef.icon,
       breed: animal.breed,
       avatar: animal.avatar?.url || null,
+      veterinaryRef: animal.veterinaryRef || null,
     }));
 
     let activeAnimal = 0;

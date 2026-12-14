@@ -43,12 +43,17 @@ router.get("/animal/passport/:id", isAuthenticated, async (req, res) => {
       return res.status(200).json({
         name: animalDetails.name,
         breed: animalDetails.breed,
+        avatar: animalDetails.avatar?.url || null,
+        icon: animalDetails.speciesRef.icon,
+        weight: animalDetails.weight,
+        isArchived: animalDetails.isArchived,
         species: animalDetails.speciesRef.name,
         microchip: animalDetails.microchipNumber,
         dateOfBirth: animalDetails.dateOfBirth,
         age: calculateAge(animalDetails.dateOfBirth),
         sex: animalDetails.sex,
         owner: user.firstName,
+        archiveReason: animalDetails.archiveReason || null,
         veterinary: animalDetails.veterinaryRef
           ? {
               officeName: animalDetails.veterinaryRef.officeName,
@@ -125,15 +130,43 @@ router.put("/passeport/update/:id", isAuthenticated, async (req, res) => {
 router.put("/archive/animal/:id", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
+    const { archiveReason } = req.body;
     const animalToArchive = await Animal.findById(req.params.id);
 
-    if (user._id.toString() !== animalToArchive.userRef.toString()) {
-      return res.status(400).json("Unauthorized !");
-    } else {
-      animalToArchive.isArchived = true;
-      await animalToArchive.save();
-      return res.status(200).json({ message: "Animal archivé !" });
+    // Vérifie que l'animal existe
+    if (!animalToArchive) {
+      return res.status(404).json({ message: "Animal introuvable." });
     }
+
+    // Vérifie que l'utilisateur est propriétaire de l'animal
+    if (user._id.toString() !== animalToArchive.userRef.toString()) {
+      return res.status(403).json({ message: "Unauthorized !" });
+    }
+
+    // Vérifie que l'animal n'est pas déjà archivé
+    if (animalToArchive.isArchived) {
+      return res.status(400).json({ message: "Animal déjà archivé." });
+    }
+
+    // Vérifie le motif d'archivage
+    const allowedReasons = ["perdu", "décédé", "adopté"];
+
+    if (!allowedReasons.includes(archiveReason)) {
+      return res.status(400).json({
+        message: "Le motif d'archivage est invalide.",
+      });
+    }
+
+    await Animal.updateOne(
+      { _id: animalToArchive._id },
+      {
+        isArchived: true,
+        archiveReason: archiveReason,
+      },
+      { runValidators: true },
+    );
+
+    return res.status(200).json({ message: "Animal archivé !" });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
