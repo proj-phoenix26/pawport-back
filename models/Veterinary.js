@@ -54,12 +54,10 @@ const veterinarySchema = new mongoose.Schema(
       trim: true,
       lowercase: true,
       match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "L'adresse email est invalide."], // [^\s@]+ => un ou plusieurs caractères sauf l'espace ou le caractère « @ »
-      unique: true,
     },
     phoneNumber: {
       type: String,
       trim: true,
-      unique: true,
     },
   },
   {
