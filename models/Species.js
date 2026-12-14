@@ -9,6 +9,11 @@ const speciesSchema = new mongoose.Schema(
       minlength: [1, "Le nom de l'espèce doit contenir au moins 1 caractère."],
       maxlength: [30, "Le nom de l'espèce ne doit pas dépasser 30 caractères."],
     },
+    icon: {
+      type: String,
+      default: null,
+      trim: true,
+    },
   },
   {
     timestamps: true,
