@@ -19,15 +19,14 @@ const app = express();
 app.use(express.json());
 
 // route consultation profil :
-router.get("/user/:id", isAuthenticated, async (req, res) => {
+router.get("/user", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
-    const userDetails = await User.findById(user);
     return res.status(200).json({
-      firstName: userDetails.firstName,
-      lastName: userDetails.lastName,
-      email: userDetails.email,
-      avatar: userDetails.avatar?.url || null,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      avatar: user.avatar?.url || null,
     });
   } catch (error) {
     return res.status(500).json({ message: error.message });
@@ -35,7 +34,7 @@ router.get("/user/:id", isAuthenticated, async (req, res) => {
 });
 
 // route modification profil :
-router.put("/user/update/:id", isAuthenticated, async (req, res) => {
+router.put("/user/update", isAuthenticated, async (req, res) => {
   try {
     const user = req.user;
     if (req.body?.firstName) {
@@ -70,7 +69,7 @@ router.put("/user/update/:id", isAuthenticated, async (req, res) => {
 
 // Route modification mot de passe :
 router.put(
-  "/user/update/password/:id",
+  "/user/update/password",
   isAuthenticated,
   validatePassword("newPassword"),
   async (req, res) => {
@@ -103,7 +102,7 @@ router.put(
 );
 
 // route suppression de compte :
-router.delete("/user/delete/:id", isAuthenticated, async (req, res) => {
+router.delete("/user/delete", isAuthenticated, async (req, res) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
