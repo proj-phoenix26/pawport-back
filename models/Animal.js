@@ -98,6 +98,14 @@ const animalSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    archiveReason: {
+      type: String,
+      enum: {
+        values: ["perdu", "décédé", "adopté"],
+        message: "Le motif d'archivage est invalide.",
+      },
+      default: null,
+    },
     userRef: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
