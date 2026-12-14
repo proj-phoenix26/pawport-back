@@ -1,3 +1,4 @@
+const { SEX } = require("../constants");
 const mongoose = require("mongoose");
 
 const animalSchema = new mongoose.Schema(
@@ -12,6 +13,14 @@ const animalSchema = new mongoose.Schema(
       },
       minlength: [1, "Le nom doit contenir au moins 1 caractère."],
       maxlength: [30, "Le nom ne doit pas dépasser 30 caractères."],
+    },
+    sex: {
+      type: String,
+      enum: {
+        values: Object.values(SEX),
+        message: "Le sexe '{VALUE}' est invalide.",
+      },
+      required: [true, "Le sexe est obligatoire."],
     },
     dateOfBirth: {
       type: Date,
