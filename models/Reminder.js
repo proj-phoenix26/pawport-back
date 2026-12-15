@@ -1,4 +1,4 @@
-const { REMINDER_MODES } = require("../constants");
+const { REMINDER_MODE } = require("../constants");
 const mongoose = require("mongoose");
 
 const reminderSchema = new mongoose.Schema(
@@ -17,7 +17,7 @@ const reminderSchema = new mongoose.Schema(
         {
           type: String,
           enum: {
-            values: Object.values(REMINDER_MODES),
+            values: Object.values(REMINDER_MODE),
             message: "Le mode de rappel '{VALUE}' est invalide.",
           },
         },

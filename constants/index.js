@@ -1,7 +1,8 @@
-const { SEX } = require("./animal.constants");
-const { REMINDER_MODES } = require("./reminder.constants");
+const { SEX, ARCHIVE_REASON } = require("./animal.constants");
+const { REMINDER_MODE } = require("./reminder.constants");
 
 module.exports = {
   SEX,
-  REMINDER_MODES,
+  ARCHIVE_REASON,
+  REMINDER_MODE,
 };

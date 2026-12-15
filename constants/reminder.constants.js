@@ -1,8 +1,8 @@
-const REMINDER_MODES = {
+const REMINDER_MODE = {
   NOTIFICATION: "notification",
   EMAIL: "email",
 };
 
 module.exports = {
-  REMINDER_MODES,
+  REMINDER_MODE,
 };
