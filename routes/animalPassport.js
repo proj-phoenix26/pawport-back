@@ -3,6 +3,7 @@ const router = express.Router();
 const isAuthenticated = require("../middlewares/isAuthenticated");
 const Animal = require("../models/Animal");
 const cloudinary = require("cloudinary").v2;
+const { ARCHIVE_REASON } = require("../constants");
 
 const convertToBase64 = (file) => {
   return `data:${file.mimetype};base64,${file.data.toString("base64")}`;
@@ -79,7 +80,7 @@ router.put("/passeport/update/:id", isAuthenticated, async (req, res) => {
       return res.status(400).json("Unauthorized !");
     } else {
       if (animalToUpdate.isArchived) {
-        return res.status(400).json("Can't update archived animals");
+        return res.status(400).json("Can't update archived animals.");
       } else {
         if (req.body?.name) {
           animalToUpdate.name = req.body.name;
@@ -148,10 +149,7 @@ router.put("/archive/animal/:id", isAuthenticated, async (req, res) => {
       return res.status(400).json({ message: "Animal déjà archivé." });
     }
 
-    // Vérifie le motif d'archivage
-    const allowedReasons = ["perdu", "décédé", "adopté"];
-
-    if (!allowedReasons.includes(archiveReason)) {
+    if (!Object.values(ARCHIVE_REASON).includes(archiveReason)) {
       return res.status(400).json({
         message: "Le motif d'archivage est invalide.",
       });
