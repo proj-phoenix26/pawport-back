@@ -4,7 +4,7 @@ const veterinarySchema = new mongoose.Schema(
   {
     firstName: {
       type: String,
-      required: [true, "Le prénom du vétérinaire est obligatoire."],
+      default: null,
       trim: true,
       set: (value) => {
         if (!value) return value;
@@ -15,7 +15,7 @@ const veterinarySchema = new mongoose.Schema(
     },
     lastName: {
       type: String,
-      required: [true, "Le nom du vétérinaire est obligatoire."],
+      default: null,
       trim: true,
       set: (value) => {
         if (!value) return value;
