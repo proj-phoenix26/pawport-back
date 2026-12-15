@@ -5,7 +5,7 @@ const SEX = {
 
 const ARCHIVE_REASON = {
   LOST: "perdu",
-  DECEISED: "décédé",
+  DECEASED: "décédé",
   ADOPTED: "adopté",
 };
 
