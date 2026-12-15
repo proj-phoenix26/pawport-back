@@ -1,4 +1,4 @@
-const { SEX } = require("../constants");
+const { SEX, ARCHIVE_REASON } = require("../constants");
 const mongoose = require("mongoose");
 
 const animalSchema = new mongoose.Schema(
@@ -101,8 +101,8 @@ const animalSchema = new mongoose.Schema(
     archiveReason: {
       type: String,
       enum: {
-        values: ["perdu", "décédé", "adopté"],
-        message: "Le motif d'archivage est invalide.",
+        values: Object.values(ARCHIVE_REASON),
+        message: "Le motif d'archivage '{VALUE}' est invalide.",
       },
       default: null,
     },
