@@ -10,7 +10,6 @@ const veterinarySchema = new mongoose.Schema(
         if (!value) return value;
         return value.charAt(0).toUpperCase() + value.slice(1);
       },
-      minlength: [1, "Le prénom doit contenir au moins 1 caractère."],
       maxlength: [30, "Le prénom ne doit pas dépasser 30 caractères."],
     },
     lastName: {
@@ -21,7 +20,6 @@ const veterinarySchema = new mongoose.Schema(
         if (!value) return value;
         return value.charAt(0).toUpperCase() + value.slice(1);
       },
-      minlength: [1, "Le nom doit contenir au moins 1 caractère."],
       maxlength: [30, "Le nom ne doit pas dépasser 30 caractères."],
     },
     officeName: {
