@@ -5,6 +5,7 @@ const isAuthenticated = require("../middlewares/isAuthenticated");
 
 const Animal = require("../models/Animal");
 const Species = require("../models/Species");
+const { getAnimalAvatarFolder } = require("../helpers/cloudinaryHelper");
 
 const convertToBase64 = (file) => {
   return `data:${file.mimetype};base64,${file.data.toString("base64")}`;
@@ -103,7 +104,8 @@ router.post("/animal/add", isAuthenticated, async (req, res) => {
       });
     }
 
-    await newAnimal.save();
+    // Valide les données de l'animal avant l'upload Cloudinary
+    await newAnimal.validate();
 
     if (req.files && req.files.picture) {
       const picture = req.files.picture;
@@ -111,16 +113,16 @@ router.post("/animal/add", isAuthenticated, async (req, res) => {
       const result = await cloudinary.uploader.upload(
         convertToBase64(picture),
         {
-          folder: `animal/${newAnimal._id}`,
+          asset_folder: getAnimalAvatarFolder(user._id, newAnimal._id),
         },
       );
       newAnimal.avatar = {
         publicId: result.public_id,
         url: result.secure_url,
       };
-
-      await newAnimal.save();
     }
+    // Enregistre l'animal une fois toutes les opérations réussies
+    await newAnimal.save();
     return res.status(201).json(newAnimal);
   } catch (error) {
     if (error.name === "ValidationError") {
