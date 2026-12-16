@@ -107,23 +107,39 @@ router.post("/veterinary/add", isAuthenticated, async (req, res) => {
       return res.status(404).json({ message: "Animal introuvable" });
     }
 
-    const newVeterinary = new Veterinary({
+    // Recherche d'un vétérinaire déjà enregistré
+    let veterinary = await Veterinary.findOne({
       officeName,
-      firstName,
-      lastName,
-      address,
-      email,
-      phoneNumber,
+      firstName: firstName?.trim() || null,
+      lastName: lastName?.trim() || null,
     });
 
-    await newVeterinary.save();
+    // 200 si le vétérinaire existe déjà, 201 si un nouveau document est créé
+    let status = 200;
+
+    // Création du vétérinaire uniquement s'il n'existe pas
+    if (!veterinary) {
+      veterinary = new Veterinary({
+        officeName,
+        firstName: firstName?.trim() || null,
+        lastName: lastName?.trim() || null,
+        address,
+        email,
+        phoneNumber,
+      });
+
+      await veterinary.save();
+
+      status = 201;
+    }
 
     // Association de l'identifiant du vétérinaire à l'animal
-    animal.veterinaryRef = newVeterinary._id;
+    animal.veterinaryRef = veterinary._id;
 
     await animal.save();
 
-    res.status(201).json({ veterinary: newVeterinary });
+    // Retourne le vétérinaire associé avec le statut HTTP correspondant
+    res.status(status).json({ veterinary: veterinary });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
