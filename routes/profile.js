@@ -10,6 +10,7 @@ const Animal = require("../models/Animal");
 const cloudinary = require("cloudinary").v2;
 const mongoose = require("mongoose");
 const argon2 = require("argon2");
+const { getUserAvatarFolder } = require("../helpers/cloudinaryHelper");
 
 const convertToBase64 = (file) => {
   return `data:${file.mimetype};base64,${file.data.toString("base64")}`;
@@ -47,7 +48,7 @@ router.put("/user/update", isAuthenticated, async (req, res) => {
       const oldPublicId = user.avatar?.publicId;
       const base64Picture = convertToBase64(req.files.picture);
       const profilePicture = await cloudinary.uploader.upload(base64Picture, {
-        folder: `user/${user._id}`,
+        asset_folder: getUserAvatarFolder(user._id),
       });
       user.avatar = {
         url: profilePicture.secure_url,

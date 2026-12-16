@@ -4,6 +4,7 @@ const isAuthenticated = require("../middlewares/isAuthenticated");
 const Animal = require("../models/Animal");
 const cloudinary = require("cloudinary").v2;
 const { ARCHIVE_REASON } = require("../constants");
+const { getAnimalAvatarFolder } = require("../helpers/cloudinaryHelper");
 
 const convertToBase64 = (file) => {
   return `data:${file.mimetype};base64,${file.data.toString("base64")}`;
@@ -97,7 +98,8 @@ router.put("/passeport/update/:id", isAuthenticated, async (req, res) => {
           const profilePicture = await cloudinary.uploader.upload(
             base64Picture,
             {
-              folder: `animals/${animalToUpdate._id}`,
+              // Utilise le dossier Cloudinary dédié à l'animal du propriétaire
+              asset_folder: getAnimalAvatarFolder(user._id, animalToUpdate._id),
             },
           );
           animalToUpdate.avatar = {

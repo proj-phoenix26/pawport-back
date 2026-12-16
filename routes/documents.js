@@ -4,6 +4,7 @@ const isAuthenticated = require("../middlewares/isAuthenticated");
 const Animal = require("../models/Animal");
 const Document = require("../models/Document");
 const cloudinary = require("cloudinary").v2;
+const { getAnimalDocumentsFolder } = require("../helpers/cloudinaryHelper");
 
 const convertToBase64 = (file) => {
   return `data:${file.mimetype};base64,${file.data.toString("base64")}`;
@@ -39,10 +40,13 @@ router.post(
       }
 
       const result = await cloudinary.uploader.upload(convertToBase64(file), {
-        folder: `animals/${animalRef}/documents`,
+        // Utilise le dossier Cloudinary dédié aux documents de l'animal
+        asset_folder: getAnimalDocumentsFolder(user._id, animal._id),
       });
+
       const newDocument = new Document({
-        animalRef: animalRef,
+        // Utilise l'identifiant de l'animal vérifié côté backend
+        animalRef: animal._id,
         name: name,
         publicId: result.public_id,
         url: result.secure_url,
@@ -74,7 +78,7 @@ router.get("/animal/documents/:animalId", isAuthenticated, async (req, res) => {
     const documentsList = await Document.find({
       animalRef: animalId,
     });
-    return res.status(200).json(documentsList); // donnera un tableau d'objets => il faudra donc utiliser une flatlist pour afficher les documents coté Front
+    return res.status(200).json(documentsList); // donnera un tableau d'objets => il faudra donc utiliser une flatlist pour afficher les documents côté Front
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
