@@ -63,6 +63,17 @@ const veterinarySchema = new mongoose.Schema(
   },
 );
 
+veterinarySchema.index(
+  {
+    firstName: 1,
+    lastName: 1,
+    officeName: 1,
+  },
+  {
+    unique: true,
+  },
+);
+
 const Veterinary = mongoose.model("Veterinary", veterinarySchema);
 
 module.exports = Veterinary;
