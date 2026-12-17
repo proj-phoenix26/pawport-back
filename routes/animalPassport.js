@@ -28,15 +28,27 @@ router.get("/animal/passport/:id", isAuthenticated, async (req, res) => {
       const today = new Date();
       const birthDate = new Date(dateOfBirth);
 
-      let age = today.getFullYear() - birthDate.getFullYear();
+      let years = today.getFullYear() - birthDate.getFullYear();
+      let months = today.getMonth() - birthDate.getMonth();
 
-      const month = today.getMonth() - birthDate.getMonth();
-
-      if (month < 0 || (month === 0 && today.getDate() < birthDate.getDate())) {
-        age--;
+      if (today.getDate() < birthDate.getDate()) {
+        months--;
       }
 
-      return age;
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+
+      if (years === 0) {
+        return `${months} mois`;
+      }
+
+      if (months === 0) {
+        return `${years} an${years > 1 ? "s" : ""}`;
+      }
+
+      return `${years} an${years > 1 ? "s" : ""} et ${months} mois`;
     };
 
     if (user._id.toString() !== animalDetails.userRef._id.toString()) {
