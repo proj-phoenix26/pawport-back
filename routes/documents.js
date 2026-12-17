@@ -15,6 +15,9 @@ router.post(
   "/animal/:animalId/document/add",
   isAuthenticated,
   async (req, res) => {
+    // Rend le résultat de l'upload accessible dans le catch
+    let result;
+
     try {
       const user = req.user;
       const { name, animalRef } = req.body;
@@ -39,7 +42,7 @@ router.post(
         return res.status(403).json({ message: "Unauthorized" });
       }
 
-      const result = await cloudinary.uploader.upload(convertToBase64(file), {
+      result = await cloudinary.uploader.upload(convertToBase64(file), {
         // Utilise le dossier Cloudinary dédié aux documents de l'animal
         asset_folder: getAnimalDocumentsFolder(user._id, animal._id),
       });
@@ -55,8 +58,17 @@ router.post(
       await newDocument.save();
       return res.status(201).json({ message: "Document ajouté" });
     } catch (error) {
-      await cloudinary.uploader.destroy(result.public_id);
-      console.error(error);
+      console.error("Erreur ajout document :", error);
+
+      // Supprime le fichier uniquement si l'upload a réussi
+      if (result?.public_id) {
+        try {
+          await cloudinary.uploader.destroy(result.public_id);
+        } catch (cleanupError) {
+          console.error("Erreur nettoyage Cloudinary :", cleanupError.message);
+        }
+      }
+
       return res.status(500).json({ message: error.message });
     }
   },
