@@ -15,44 +15,38 @@ router.get("/animals", isAuthenticated, async (req, res) => {
     // Récupère l'utilisateur connecté depuis le middleware
     const user = req.user;
 
-    // Récupère tous les animaux de cet utilisateur, actifs et archivés
-    const allAnimals = await Animal.find({ userRef: user._id });
-
-    // Récupère le paramètre isArchived envoyé dans l'URL
-    // Convertit la valeur "true" en booléen true, sinon false
-    const isArchived = req.query.isArchived === "true";
-
-    // Récupère uniquement les animaux correspondant au filtre
-    // populate récupère les informations de l'espèce grâce à son ID
-    const animals = await Animal.find({
-      userRef: user._id,
-      isArchived,
-    }).populate("speciesRef");
+    const animals = req.query.isArchived
+      ? await Animal.find({
+          userRef: user._id,
+          isArchived: req.query.isArchived === "true",
+        }).populate("speciesRef")
+      : await Animal.find({ userRef: user._id }).populate("speciesRef");
 
     // Prépare les données des animaux pour la réponse API
     const animalsData = animals.map((animal) => ({
       _id: animal._id,
       name: animal.name,
+      avatar: animal.avatar?.url || null,
+      breed: animal.breed,
       type: animal.speciesRef.name,
       icon: animal.speciesRef.icon,
-      breed: animal.breed,
-      avatar: animal.avatar?.url || null,
       veterinaryRef: animal.veterinaryRef || null,
+      isArchived: animal.isArchived,
     }));
 
-    let activeAnimal = 0;
-    let archivedAnimal = 0;
+    let activeAnimalsCount = await Animal.countDocuments({
+      userRef: user._id,
+      isArchived: false,
+    });
 
-    // Parcours tous les animaux de l'utilisateur si l'animal et augmente le compteur selon son état
-    for (let i = 0; i < allAnimals.length; i++) {
-      if (!allAnimals[i].isArchived) {
-        activeAnimal++;
-      } else {
-        archivedAnimal++;
-      }
-    }
+    let archivedAnimalsCount = await Animal.countDocuments({
+      userRef: user._id,
+      isArchived: true,
+    });
 
-    return res.status(200).json({ animalsData, activeAnimal, archivedAnimal });
+    return res
+      .status(200)
+      .json({ animalsData, activeAnimalsCount, archivedAnimalsCount });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
@@ -78,7 +72,7 @@ router.post("/animal/add", isAuthenticated, async (req, res) => {
       if (!species) {
         return res
           .status(400)
-          .json({ message: "L'éspèce séléctionnée n'existe pas" });
+          .json({ message: "L'espèce séléctionnée n'existe pas" });
       }
     }
 
@@ -87,7 +81,7 @@ router.post("/animal/add", isAuthenticated, async (req, res) => {
 
       if (existingAnimal) {
         return res.status(400).json({
-          message: "This microchip number is already registered",
+          message: "Le numéro de puce saisi est déjà enregistré",
         });
       }
     }
